@@ -21,10 +21,6 @@
 
             <form name="searchForm" id="searchForm">
                 <div class="search-group">
-                    <select id="searchCategory">
-                        <option value="">카테고리</option>
-                    </select>
-
                     <div class="search-box">
                         <input type="text" id="keyword" placeholder="키워드 입력"/>
 
@@ -41,141 +37,232 @@
 
         <section class="story-list-box"></section>
         <nav class="pagination"></nav>
+        <div class="prev-period-area"></div>
     </main>
 </div>
 
 <script>
-  const SEARCH_CATEGORY_ID = '${searchCategoryId}';
-  const SEARCH_KEYWORD = '${searchKeyword}';
-  const CATEGORY_LIST = comm.category.get();
-  const listUrl = '/story/list/data';
+    const SEARCH_CATEGORY_ID = '${searchCategoryId}';
+    const SEARCH_KEYWORD = '${searchKeyword}';
+    const RAW_CATEGORY_LIST = comm.category.get() || [];
+    const CATEGORY_LIST = [{ID: '', CATEGORY_NM: '전체'}, ...RAW_CATEGORY_LIST];
+    const listUrl = '/story/list/data';
 
-  const initCategory = function () {
-    CATEGORY_LIST.forEach(function (obj, idx) {
-      const id = obj['ID'];
-      const nm = obj['CATEGORY_NM'];
+    // 현재 키워드 검색에 사용 중인 날짜 구간 상태
+    let searchDateRange = {
+        startDate: '',
+        endDate: ''
+    };
 
-      $('#searchCategory').append('<option value="' + id + '">' + nm + '</option>')
-      $('.category_tab_area').append(
-          `<button class="category-tab \${idx == 0?'active':''}" data-category="\${id}" onclick="searchTab(this)">\${nm}</button>`);
-    });
-  }
+    const formatDateTime = function (date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return date.getFullYear() + '-' +
+            pad(date.getMonth() + 1) + '-' +
+            pad(date.getDate()) + ' ' +
+            pad(date.getHours()) + ':' +
+            pad(date.getMinutes()) + ':' +
+            pad(date.getSeconds());
+    };
 
-  const searchTab = function (tab) {
-    $(".category-tab").removeClass("active")
-    $(tab).addClass("active")
-    defaultList({categoryId: tab.dataset.category});
-  }
+    const startOfDay = function (date) {
+        const d = new Date(date.getTime());
+        d.setHours(0, 0, 0, 0);
+        return d;
+    };
 
-  const initKeywordSearch = function () {
-    $("#searchBtn").on("click", function () {
-      const id = $("#searchCategory").val();
-      const keyword = $("#keyword").val();
+    const nextDayStart = function (date) {
+        const d = startOfDay(date);
+        d.setDate(d.getDate() + 1);
+        return d;
+    };
 
-      if (!id) {
-        comm.message.alert("카테고리를 선택해주세요.", function () {
-          $("#searchCategory").focus();
+    // endDateObj(00:00:00 기준)를 상한(<)으로 하는 1년 구간 [startDate, endDate) 생성
+    const buildOneYearRange = function (endDateObj) {
+        const end = startOfDay(endDateObj);
+        const start = startOfDay(end);
+        start.setFullYear(start.getFullYear() - 1);
+
+        return {
+            startDate: formatDateTime(start),
+            endDate: formatDateTime(end)
+        };
+    };
+
+    const resetSearchDateRange = function (keyword) {
+        if (!keyword) {
+            searchDateRange = {startDate: '', endDate: ''};
+            return;
+        }
+        // 오늘 글까지 포함하기 위해 내일 00:00:00 미만으로 설정
+        searchDateRange = buildOneYearRange(nextDayStart(new Date()));
+    };
+
+    const moveToPreviousYearRange = function () {
+        if (!searchDateRange.startDate) {
+            return;
+        }
+        const prevEnd = new Date(searchDateRange.startDate.replace(' ', 'T'));
+        searchDateRange = buildOneYearRange(prevEnd);
+    };
+
+    const renderPrevYearButton = function ({keyword, categoryId, pageNo, listNo, totalCnt}) {
+        const $area = $(".prev-period-area");
+        $area.empty();
+
+        if (!keyword || !searchDateRange.startDate) {
+            return;
+        }
+
+        const totalPage = Math.ceil(totalCnt / listNo);
+        if (totalPage === 0 || pageNo >= totalPage) {
+            const $btn = $('<button type="button" class="btn-prev-year">이전 1년 기간 검색</button>');
+            $btn.on("click", function () {
+                moveToPreviousYearRange();
+                defaultList({
+                    categoryId: categoryId,
+                    keyword: keyword,
+                    startDate: searchDateRange.startDate,
+                    endDate: searchDateRange.endDate
+                });
+            });
+            $area.append($btn);
+        }
+    };
+
+
+    const initCategory = function () {
+        CATEGORY_LIST.forEach(function (obj, idx) {
+            const id = obj['ID'];
+            const nm = obj['CATEGORY_NM'];
+
+            $('.category_tab_area').append(
+                `<button class="category-tab \${idx == 0?'active':''}" data-category="\${id}" onclick="searchTab(this)">\${nm}</button>`);
         });
-        return;
-      }
+    }
 
-      // 기본 목록
-      defaultList({categoryId: id, keyword});
-    })
+    const searchTab = function (tab) {
+        $(".category-tab").removeClass("active")
+        $(tab).addClass("active")
 
-    $("#keyword").on("keypress", function (e) {
-      if (e.keyCode == 13) {
-        $("#searchBtn").click();
-        return false;
-      }
-    });
-  }
+        $("#keyword").val("");
+        searchDateRange = {startDate: "", endDate: ""};
 
-  const recommendedList = function (id) {
-    const categoryId = id;
 
-    comm.request({
-      form: $("#RecommendedListForm" + id)
-      , url: listUrl
-      , method: "GET"
-      , headers: {"Content-type": "application/x-www-form-urlencoded"}
-    }, function (data) {
-      $("#RecommendedDataList" + id).empty();
+        defaultList({categoryId: tab.dataset.category});
+    }
 
-      for (let i = 0; i < data.list.length; i++) {
-        let obj = data.list[i];
-        let listHtml = '';
-        // let listNum = ((data.vo.pageNo - 1) * data.vo.listNo) + (i + 1);
+    const initKeywordSearch = function () {
+        $("#searchBtn").on("click", function () {
+            const keyword = $("#keyword").val().trim();
 
-        listHtml += '<li>';
-        listHtml += '    <a href="' + window.getStoryViewUrl(obj['MEMBER_ID'], obj['ID'],
-            categoryId) + '">';
-        listHtml += '<div>' + window.getImgTagStr(obj['THUMBNAIL_IMG_PATH']) + '</div>';
-        listHtml += '        <strong>' + obj['TITLE'] + '</strong>';
-        listHtml += '        <span>';
+            resetSearchDateRange(keyword);
+            defaultList({
+                categoryId: '',
+                keyword: keyword,
+                startDate: searchDateRange.startDate,
+                endDate: searchDateRange.endDate
+            });
+        });
 
-        if (!obj.SUMMARY) {
-          obj.SUMMARY = '';
-        }
+        $("#keyword").on("keypress", function (e) {
+            if (e.keyCode == 13) {
+                $("#searchBtn").click();
+                return false;
+            }
+        });
+    }
 
-        if (obj.SUMMARY.length < 100) {
-          listHtml += obj.SUMMARY;
-        } else {
-          listHtml += (obj.SUMMARY || '').substring(0, 100) + ' ...';
-        }
+    const recommendedList = function (id) {
+        const categoryId = id;
 
-        listHtml += '        </span>';
-        listHtml += '    </a>';
-        listHtml += '    <div class="story_key">';
+        comm.request({
+            form: $("#RecommendedListForm" + id)
+            , url: listUrl
+            , method: "GET"
+            , headers: {"Content-type": "application/x-www-form-urlencoded"}
+        }, function (data) {
+            $("#RecommendedDataList" + id).empty();
 
-        if (obj.TAGS) {
-          let tag_arr = obj.TAGS.split(',');
+            for (let i = 0; i < data.list.length; i++) {
+                let obj = data.list[i];
+                let listHtml = '';
+                // let listNum = ((data.vo.pageNo - 1) * data.vo.listNo) + (i + 1);
 
-          tag_arr.forEach(function (tag) {
-            listHtml += '        <a href="javascript:;">#' + tag.trim() + '</a>';
-          })
-        }
-        listHtml += '    </div>';
-        listHtml += '    <div class="story_key">';
+                listHtml += '<li>';
+                listHtml += '    <a href="' + window.getStoryViewUrl(obj['MEMBER_ID'], obj['ID'],
+                    categoryId) + '">';
+                listHtml += '<div>' + window.getImgTagStr(obj['THUMBNAIL_IMG_PATH']) + '</div>';
+                listHtml += '        <strong>' + obj['TITLE'] + '</strong>';
+                listHtml += '        <span>';
 
-        listHtml += '        <span>' + comm.date.getPastDate(obj.REG_DATE) + '</span>';
-        listHtml += '        <span>공감 ' + obj.LIKE_CNT + '</span>';
-        listHtml += '        <em>by ' + obj.NICKNAME + '</em>';
+                if (!obj.SUMMARY) {
+                    obj.SUMMARY = '';
+                }
 
-        // listHtml += '        <a href="javascript:;">#컬처</a>';
-        // listHtml += '        <a href="javascript:;">#영화</a>';
-        // listHtml += '        <a href="javascript:;">#영화컬처</a>';
-        listHtml += '    </div>';
-        listHtml += '</li>';
-        listHtml = $(listHtml);
+                if (obj.SUMMARY.length < 100) {
+                    listHtml += obj.SUMMARY;
+                } else {
+                    listHtml += (obj.SUMMARY || '').substring(0, 100) + ' ...';
+                }
 
-        $(listHtml).data(obj);
+                listHtml += '        </span>';
+                listHtml += '    </a>';
+                listHtml += '    <div class="story_key">';
 
-        $("#RecommendedDataList" + id).append(listHtml);
-      }
-    });
-  }
+                if (obj.TAGS) {
+                    let tag_arr = obj.TAGS.split(',');
 
-  const defaultList = function ({categoryId, keyword}, callback) {
+                    tag_arr.forEach(function (tag) {
+                        listHtml += '        <a href="javascript:;">#' + tag.trim() + '</a>';
+                    })
+                }
+                listHtml += '    </div>';
+                listHtml += '    <div class="story_key">';
 
-    comm.paging.getList({
-      SortByRecommendationYn: "NN",
-      searchCategoryId: categoryId,
-      searchKeyword: keyword || ''
-    }, listUrl, function (data) {
-      $(".story-list-box").empty();
-      for (let i = 0; i < data.list.length; i++) {
-        let obj = data.list[i];
+                listHtml += '        <span>' + comm.date.getPastDate(obj.REG_DATE) + '</span>';
+                listHtml += '        <span>공감 ' + obj.LIKE_CNT + '</span>';
+                listHtml += '        <em>by ' + obj.NICKNAME + '</em>';
 
-        if (!obj.SUMMARY) {
-          obj.SUMMARY = '';
-        }
+                // listHtml += '        <a href="javascript:;">#컬처</a>';
+                // listHtml += '        <a href="javascript:;">#영화</a>';
+                // listHtml += '        <a href="javascript:;">#영화컬처</a>';
+                listHtml += '    </div>';
+                listHtml += '</li>';
+                listHtml = $(listHtml);
 
-        const summary = obj.SUMMARY.length < 100 ? obj.SUMMARY : (obj.SUMMARY || '').substring(0,
-            100) + ' ...'
-        const image = window.getImgTagStr(obj['THUMBNAIL_IMG_PATH'], "story-thumbnail");
+                $(listHtml).data(obj);
 
-        let listHtml = `
+                $("#RecommendedDataList" + id).append(listHtml);
+            }
+        });
+    }
+
+
+    const defaultList = function ({categoryId, keyword, startDate = '', endDate = ''}, callback) {
+
+        const trimmedKeyword = (keyword || '').trim();
+        const useDateRange = trimmedKeyword !== '';
+
+        comm.paging.getList({
+            SortByRecommendationYn: "NN",
+            searchCategoryId: categoryId,
+            searchKeyword: trimmedKeyword,
+            searchStartDate: useDateRange ? startDate : '',
+            searchEndDate: useDateRange ? endDate : ''
+        }, listUrl, function (data) {
+            $(".story-list-box").empty();
+            for (let i = 0; i < data.list.length; i++) {
+                let obj = data.list[i];
+
+                if (!obj.SUMMARY) {
+                    obj.SUMMARY = '';
+                }
+
+                const summary = obj.SUMMARY.length < 100 ? obj.SUMMARY : (obj.SUMMARY || '').substring(0,
+                    100) + ' ...'
+                const image = window.getImgTagStr(obj['THUMBNAIL_IMG_PATH'], "story-thumbnail");
+
+                let listHtml = `
                     <div class="story-card" onclick="location.href='\${window.getStoryViewUrl(obj['MEMBER_ID'], obj['ID'], categoryId)}'">
                         <div class="story-content">
                             <h2 class="story-title">\${obj.TITLE}</h2>
@@ -192,41 +279,49 @@
 
                 `;
 
-        listHtml = $(listHtml);
-        $(listHtml).data(obj);
+                listHtml = $(listHtml);
+                $(listHtml).data(obj);
 
-        $(".story-list-box").append(listHtml);
-      }
+                $(".story-list-box").append(listHtml);
+            }
 
-      if (callback) {
-        callback();
-      }
-    }, null, null, null, true);
-  }
+            // 키워드 검색일 때 현재 구간 끝(또는 결과 0건)이면 이전 1년 구간 버튼 노출
+            renderPrevYearButton({
+                keyword: trimmedKeyword,
+                categoryId: categoryId,
+                pageNo: Number(data?.dto?.pageNo || 1),
+                listNo: Number(data?.dto?.listNo || 20),
+                totalCnt: Number(data?.dto?.totalCnt || 0)
+            });
 
-  const appendTab = function (id, target) {
-    let tabId = 'tabObj_' + id;
-    let tabHtml = '';
-
-    tabHtml += '<div class="obj" id="' + tabId + '">';
-    tabHtml += '<a href="javascript:;" class="btn_story2"></a>';
-    tabHtml += '</div>';
-
-    $(target).append(tabHtml);
-
-    return $("#" + tabId, target);
-  }
-
-  $(document).on("ready", function () {
-    initCategory();
-    initKeywordSearch();
-    defaultList({categoryId: CATEGORY_LIST[0]["ID"]});
-
-    if (SEARCH_CATEGORY_ID && SEARCH_KEYWORD) {
-      $("#searchCategory").val(SEARCH_CATEGORY_ID);
-      $("#keyword").val(SEARCH_KEYWORD);
-      $("#searchBtn").click();
+            if (callback) {
+                callback();
+            }
+        }, null, null, null, true);
     }
-  })
+
+    const appendTab = function (id, target) {
+        let tabId = 'tabObj_' + id;
+        let tabHtml = '';
+
+        tabHtml += '<div class="obj" id="' + tabId + '">';
+        tabHtml += '<a href="javascript:;" class="btn_story2"></a>';
+        tabHtml += '</div>';
+
+        $(target).append(tabHtml);
+
+        return $("#" + tabId, target);
+    }
+
+    $(document).on("ready", function () {
+        initCategory();
+        initKeywordSearch();
+        defaultList({categoryId: SEARCH_CATEGORY_ID || ''});
+
+        if (SEARCH_CATEGORY_ID && SEARCH_KEYWORD) {
+            $("#keyword").val(SEARCH_KEYWORD);
+            $("#searchBtn").click();
+        }
+    })
 
 </script>
