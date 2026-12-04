@@ -9,7 +9,7 @@
 
 .story-list-box {
     flex-direction: row;
-    margin:100px 0;
+    margin: 100px 0;
     display: flex;
     flex-wrap: wrap;
 }
@@ -20,22 +20,22 @@
 /* 스토리 카드 수정 */
 .story-card {
     flex: 1 1 500px;
-    padding: 0;             /* 내부 패딩 제거 (이미지를 끝까지 채우기 위함) */
+    padding: 0; /* 내부 패딩 제거 (이미지를 끝까지 채우기 위함) */
     border: 1px solid #eee;
     display: flex;
     background-color: white;
-    border-radius: 12px;    /* 모서리를 조금 더 부드럽게 */
-    overflow: hidden;       /* 내부 이미지가 튀어나오지 않게 함 */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 12px; /* 모서리를 조금 더 부드럽게 */
+    overflow: hidden; /* 내부 이미지가 튀어나오지 않게 함 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     transition: all 0.2s ease;
     cursor: pointer;
     margin: 10px;
-    height: 180px;          /* 카드의 높이를 일정하게 고정 */
+    height: 180px; /* 카드의 높이를 일정하게 고정 */
 }
 
 .story-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
     background-color: #fcfcfc;
 }
 
@@ -50,16 +50,16 @@
 
 /* 이미지 영역 (가로/높이 100% 핵심) */
 .story-image {
-    width: 180px;           /* 카드 높이와 동일하게 설정하여 정사각형 유지 */
-    height: 100%;           /* 부모(story-card) 높이 100% 채움 */
-    flex-shrink: 0;         /* 텍스트가 길어져도 이미지 크기 유지 */
+    width: 180px; /* 카드 높이와 동일하게 설정하여 정사각형 유지 */
+    height: 100%; /* 부모(story-card) 높이 100% 채움 */
+    flex-shrink: 0; /* 텍스트가 길어져도 이미지 크기 유지 */
     background-color: #f8f9fa;
 }
 
 .story-thumbnail {
-    width: 100% !important;  /* 가로 100% */
+    width: 100% !important; /* 가로 100% */
     height: 100% !important; /* 세로 100% */
-    object-fit: cover;       /* 비율을 유지하며 빈 공간 없이 꽉 채움 */
+    object-fit: cover; /* 비율을 유지하며 빈 공간 없이 꽉 채움 */
     display: block;
 }
 
@@ -97,31 +97,50 @@
 }
 
 
-
 .search-area {
     text-align: center;
     display: flex;
-    margin-bottom:20px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
 }
 
-.search-message  {
+.search-message {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    flex: 4;
+    flex: 1;
 }
-
 
 .search-message p {
     font-size: 1.25rem;
     color: #444;
+    margin: 0;
 }
 
 .search-group {
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 320px; /* PC 기본 검색박스 너비 (원하는 크기로 조절) */
+}
+
+.search-box #keyword {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
 }
 
 .search-group select,
@@ -184,31 +203,31 @@
 
 /* 반응형 스타일 */
 @media (max-width: 768px) {
-    .search-message  {
-        margin-bottom:10px;
+    .search-message {
+        margin-bottom: 10px;
     }
 
-    .search-area  {
+    .search-area {
         display: block;
     }
 
-    #searchCategory  {
+    #searchCategory {
         width: 100%;
     }
 
 
-    .search-box  {
+    .search-box {
         display: flex;
         width: 100%;
     }
 
 
-    .search-box input  {
-        flex:5;
+    .search-box input {
+        flex: 5;
     }
 
-    .search-box button  {
-        margin-left:5px;
+    .search-box button {
+        margin-left: 5px;
     }
 
 
@@ -217,21 +236,21 @@
     }
 
     .story-card {
-        flex-direction: row;    /* 다시 좌우 배치로 변경 */
-        height: 120px;          /* 카드의 전체 높이를 줄여서 한 화면에 여러 개 보이게 함 */
-        padding: 12px;          /* 내부 여백 추가 */
-        align-items: center;    /* 이미지와 텍스트 수직 중앙 정렬 */
-        gap: 15px;              /* 이미지와 텍스트 사이 간격 */
-        margin:10px 0px;
+        flex-direction: row; /* 다시 좌우 배치로 변경 */
+        height: 120px; /* 카드의 전체 높이를 줄여서 한 화면에 여러 개 보이게 함 */
+        padding: 12px; /* 내부 여백 추가 */
+        align-items: center; /* 이미지와 텍스트 수직 중앙 정렬 */
+        gap: 15px; /* 이미지와 텍스트 사이 간격 */
+        margin: 10px 0px;
     }
 
     /* 이미지 영역: 너무 크지 않게 고정 */
     .story-image {
-        width: 90px;            /* 사진 크기를 90px로 제한 */
-        height: 90px;           /* 정사각형 유지 */
-        flex-shrink: 0;         /* 이미지 크기 고정 */
-        border-radius: 8px;     /* 이미지 모서리만 살짝 굴림 */
-        order: 2;               /* 사진을 오른쪽으로 보내고 싶다면 2, 왼쪽은 1 */
+        width: 90px; /* 사진 크기를 90px로 제한 */
+        height: 90px; /* 정사각형 유지 */
+        flex-shrink: 0; /* 이미지 크기 고정 */
+        border-radius: 8px; /* 이미지 모서리만 살짝 굴림 */
+        order: 2; /* 사진을 오른쪽으로 보내고 싶다면 2, 왼쪽은 1 */
     }
 
     .story-thumbnail {
@@ -244,7 +263,7 @@
     .story-content {
         padding: 0;
         flex: 1;
-        overflow: hidden;       /* 텍스트 넘침 방지 */
+        overflow: hidden; /* 텍스트 넘침 방지 */
         order: 1;
     }
 
@@ -252,13 +271,13 @@
         font-size: 1rem;
         margin-bottom: 4px;
         line-height: 1.3;
-        -webkit-line-clamp: 1;  /* 모바일 제목은 한 줄로 깔끔하게 */
+        -webkit-line-clamp: 1; /* 모바일 제목은 한 줄로 깔끔하게 */
     }
 
     .story-summary {
         font-size: 0.85rem;
         margin-bottom: 8px;
-        -webkit-line-clamp: 2;  /* 설명은 두 줄까지 */
+        -webkit-line-clamp: 2; /* 설명은 두 줄까지 */
         min-height: auto;
     }
 
@@ -275,5 +294,45 @@
     /*    overflow: hidden;*/
     /*    text-overflow: ellipsis;*/
     /*}*/
+    /* PC 기본 스타일 (미디어 쿼리 바깥) */
 
+}
+
+
+.prev-period-area {
+    display: flex;
+    justify-content: center;
+    margin: 24px 0 60px;
+}
+
+.prev-period-area .btn-prev-year {
+    background-color: #f1f3f5;
+    color: #343a40;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.prev-period-area .btn-prev-year:hover {
+    background-color: #343a40;
+    color: #ffffff;
+    border-color: #343a40;
+}
+
+/* 모바일 스타일 (기존 @media (max-width: 768px) 안쪽) */
+@media (max-width: 768px) {
+    .prev-period-area {
+        margin: 16px 0 40px;
+    }
+
+    .prev-period-area .btn-prev-year {
+        width: 100%;
+        max-width: 320px;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
 }
