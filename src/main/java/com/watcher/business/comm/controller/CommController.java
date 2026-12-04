@@ -8,9 +8,11 @@ import com.watcher.enums.ResponseCode;
 import com.watcher.util.JwtTokenUtil;
 import com.watcher.util.SessionUtil;
 import io.jsonwebtoken.Claims;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
@@ -40,8 +42,8 @@ public class CommController {
     @ResponseBody
     @PostMapping("/refresh-token")
     public LinkedHashMap<String, Object> refreshToken(
-        HttpServletRequest request,
-        @RequestBody Map<String, String> resultMap
+            HttpServletRequest request,
+            @RequestBody Map<String, String> resultMap
     ) throws Exception {
 
         LinkedHashMap<String, Object> result = new LinkedHashMap<>();
@@ -66,9 +68,10 @@ public class CommController {
         String loginId = (String) claims.get("loginId");
         long remainingSeconds = JwtTokenUtil.getRemainingSeconds(token);
 
+
         try {
-            Object sessionUser = signService.getSessionUser(sessionId);
-            if (sessionUser == null || ((Map<?, ?>) sessionUser).isEmpty()) {
+            Map<String, String> sessionUser = signService.getSessionUser(sessionId);
+            if (StringUtils.hasText(loginId) && (sessionUser == null || sessionUser.isEmpty())) {
                 MemberParam memberParam = new MemberParam();
                 memberParam.setLoginId(loginId);
                 Map<String, Object> userData = memberService.select(memberParam);
