@@ -11,7 +11,6 @@
 
 <link rel="stylesheet" type="text/css" href="/resources/css/my-story.css"/>
 
-
 <div class="layout">
     <!-- 왼쪽 사이드바 -->
     <aside class="sidebar">
@@ -20,31 +19,18 @@
             <img src="${storyInfo['MEM_PROFILE_IMG']}" alt="Profile"/>
         </div>
 
-        <!-- 대표 글 -->
-        <%--
-        <div class="category">
-             <h3>내 블로그 대표 글</h3>
-             <p>
-                 안녕하세요! 이 블로그는 제가 살아가면서 배우고 경험한 것들을 공유하는 공간입니다.
-                 기술, 여행, 일상 이야기를 담고 있어요.
-             </p>
-         </div>
-         --%>
-
         <!-- 카테고리 목록 (PC/태블릿 전용) -->
         <nav class="categories">
             <h3>카테고리</h3>
-            <ul class="new_mystory_menu_list">
-            </ul>
-        </nav>
+            <ul class="new_mystory_menu_list"></ul>
+            </nav>
     </aside>
 
     <!-- 메인 컨텐츠 -->
     <main class="main">
         <!-- 모바일 전용 가로 스크롤 카테고리 -->
         <nav class="categories-mobile">
-            <ul class="new_mystory_menu_list">
-            </ul>
+            <ul class="new_mystory_menu_list"></ul>
         </nav>
 
         <c:if test="${noticeListYn ne 'Y'}">
@@ -55,8 +41,7 @@
                     <a href="javascript:;" id="notice_more" class="more-btn">더보기 <i
                             class="fa fa-angle-right"></i></a>
                 </div>
-                <ul class="notice_list">
-                </ul>
+                <ul class="notice_list"></ul>
 
                 <div class="empty-msg" style="display: none;">
                     <i class="fa fa-info-circle"></i>
@@ -65,172 +50,201 @@
             </section>
         </c:if>
 
-
         <!-- 게시글 목록 -->
         <section class="posts">
+
+            <div class="post-search-bar">
+                <div class="search-box">
+                    <input type="text"
+                           name="searchKeyword"
+                           id="searchKeyword"
+                           form="myStoryForm"
+                           placeholder="게시글 검색"
+                           autocomplete="off"/>
+                    <button type="button" id="btnSearchStory">검색</button>
+                </div>
+            </div>
+
+
             <div class="section-header">
                 <h3>내 게시글</h3>
-                <c:if test="${editPermYn eq 'Y'}">
-                    <a href="javascript:;" onclick="moveEditPage('${editPermId}');"
-                       class="more-btn">글쓰기 <i
-                            class="fa fa-angle-right"></i></a>
-                </c:if>
+
+                <div class="post-toolbar">
+                    <c:if test="${editPermYn eq 'Y'}">
+                        <a href="javascript:;" onclick="moveEditPage('${editPermId}');"
+                           class="more-btn">글쓰기 <i class="fa fa-angle-right"></i></a>
+                    </c:if>
+                </div>
             </div>
+
             <form id="myStoryForm">
                 <input type="hidden" name="searchAdminId" id="searchAdminId">
                 <input type="hidden" name="searchCategoryId" id="searchCategoryId">
-                <ul id="myStoryList">
-                </ul>
+                <ul id="myStoryList"></ul>
                 <nav class="pagination"></nav>
             </form>
         </section>
     </main>
 </div>
 
-
 <script>
+    const memberCategoryList = comm.category.getMemberPublic('${storyAdminId}');
+    const myStorylistDataUrl = '/my-story/${storyAdminId}/list';
+    const noticeListDataUrl = '/notice/list/data?searchMemId=${storyAdminId}';
+    const noticeMoreUrl = '/my-story/${storyAdminId}/notice/list?mystorytitle=${storyInfo['STORY_TITLE']}';
+    const paramMemberCategoryName = '${dto['memberCategoryName']}';
+    const paramMemberCategoryId = '${dto['memberCategoryId']}';
+    const paramCategoryId = '${dto['categoryId']}';
+    const myStoryMemberId = '${storyAdminId}';
+    const defaultThumbImg = 'https://placehold.co/100x80?text=No+Image';
+    let noticeShowCnt = 5;
 
-  const memberCategoryList = comm.category.getMemberPublic('${storyAdminId}');
-  const myStorylistDataUrl = '/my-story/${storyAdminId}/list';
-  const noticeListDataUrl = '/notice/list/data?searchMemId=${storyAdminId}';
-  const noticeMoreUrl = '/my-story/${storyAdminId}/notice/list?mystorytitle=${storyInfo['STORY_TITLE']}';
-  const paramMemberCategoryName = '${dto['memberCategoryName']}';
-  const paramMemberCategoryId = '${dto['memberCategoryId']}';
-  const paramCategoryId = '${dto['categoryId']}';
-  const myStoryMemberId = '${storyAdminId}';
-  let noticeShowCnt = 5;
-
-  const initCategory = function (list) {
-    if (list && list.length > 0) {
-      list.forEach(function (obj) {
-        const li = $('<li></li>');
-        const a = $('<a></a>');
-
-        $(a).text(obj['CATEGORY_NM']);
-        $(a).attr('href',
-            "/my-story/" + myStoryMemberId + "/" + obj.ID + "?memberCategoryName=" + encodeURIComponent(
-            obj['CATEGORY_NM']));
-
-        if (paramMemberCategoryName == obj['CATEGORY_NM']) {
-          $(a).addClass("on");
+    const setFormInput = function (formSelector, name, value) {
+        const $form = $(formSelector);
+        const val = (value === undefined || value === null) ? '' : value;
+        const $target = $form.find('input[name="' + name + '"]');
+        if ($target.length > 0) {
+            $target.val(val);
+        } else {
+            comm.dom.appendInput(formSelector, name, val);
         }
+    };
 
-        $(li).append(a)
-        $(".new_mystory_menu_list").append(li);
-      })
-    }
-  }
+    const initCategory = function (list) {
+        if (list && list.length > 0) {
+            list.forEach(function (obj) {
+                const li = $('<li></li>');
+                const a = $('<a></a>');
 
-  const initMyStory = function (uid, categId) {
-    comm.dom.appendInput('#myStoryForm', "searchMemberCategoryId", categId);
+                $(a).text(obj['CATEGORY_NM']);
+                $(a).attr('href',
+                    "/my-story/" + myStoryMemberId + "/" + obj.ID + "?memberCategoryName=" + encodeURIComponent(
+                        obj['CATEGORY_NM']));
 
-    comm.paging.getList('#myStoryForm', myStorylistDataUrl, function (data) {
-      comm.paging.emptyList("#myStoryList");
+                if (paramMemberCategoryName == obj['CATEGORY_NM']) {
+                    $(a).addClass("on");
+                }
 
-      // 1. 데이터가 없을 때 표시
-      if (!data.list || data.list.length === 0) {
-        let emptyHtml = `
-        <div class="empty-msg">
-            <i class="fa fa-pencil-square-o"></i>
-            <p>아직 작성된 게시글이 없습니다.</p>
-        </div>`;
-        $("#myStoryList").append(emptyHtml);
-        return;
-      }
-
-      // 2. 리스트 렌더링
-      for (let i = 0; i < data.list.length; i++) {
-        let obj = data.list[i];
-        let viewUrl = window.getStoryViewUrl(obj['MEMBER_ID'], obj['ID']);
-        let regDate = comm.date.getPastDate(obj['REG_DATE']);
-
-        // 썸네일 경로가 없을 경우 기본 이미지 처리
-        let thumbImg = obj['THUMBNAIL_IMG_PATH'] ? obj['THUMBNAIL_IMG_PATH']
-            : 'https://placehold.co/100x80?text=No+Image';
-
-        let listHtml = '';
-        listHtml += '<li class="post-item">';
-        listHtml += '    <div class="content">';
-        listHtml += '        <a href="' + viewUrl + '">' + obj['TITLE'] + '</a>';
-        listHtml += '        <span>' + regDate + '</span>';
-        listHtml += '    </div>';
-        listHtml += '    <div class="thumb">';
-        listHtml += '        <img src="' + thumbImg
-            + '" alt="썸네일" onerror="this.src=\'https://placehold.co/100x80?text=No+Image\'">';
-        listHtml += '    </div>';
-        listHtml += '</li>';
-
-        let $listObj = $(listHtml);
-        $listObj.data(obj); // 오브젝트 데이터 바인딩
-
-        comm.paging.renderList("#myStoryList", $listObj);
-      }
-    }, 1, 5, null, true);
-  }
-
-  const moveEditPage = function (editPermId) {
-    $("body").append(comm.dom.appendForm("storyEditForm"));
-    const form = $("#storyEditForm");
-    $(form).attr("action", "/story/write")
-
-    comm.dom.appendInput(form, 'referrerPage', location.pathname + location.search);
-    comm.dom.appendInput(form, "editPermId", editPermId);
-    comm.dom.appendInput(form, "searchMemberCategoryId", paramMemberCategoryId);
-    comm.dom.appendInput(form, "searchCategoryId", paramCategoryId);
-
-    $(form).submit();
-  }
-
-  const initNotice = function (id) {
-    comm.request({
-      url: noticeListDataUrl
-      , method: "GET"
-      , headers: {"Content-type": "application/x-www-form-urlencoded"}
-    }, function (data) {
-
-      if (data.code == '0000' && (data.list && data.list.length > 0)) {
-
-        $(".notice_list").empty();
-
-        if (noticeShowCnt > data.list.length) {
-          noticeShowCnt = data.list.length;
+                $(li).append(a);
+                $(".new_mystory_menu_list").append(li);
+            });
         }
+    };
 
-        for (let i = 0; i < noticeShowCnt; i++) {
-          const obj = data.list[i];
-          let li = $('<li class="notice-item"></li>');
+    const initMyStory = function (uid, categId) {
+        setFormInput('#myStoryForm', "searchMemberCategoryId", categId);
 
-          li.append(
-              '<div class="content"><a href="' + window.getNoticeViewUrl(obj.ID, id)
-              + '">' + obj['TITLE'] + '</a><span>' + (obj['UPT_DATE'] || obj['REG_DATE'])
-              + '</span></div>');
+        comm.paging.getList('#myStoryForm', myStorylistDataUrl, function (data) {
+            comm.paging.emptyList("#myStoryList");
 
-          // li.append('<div class="thumb"><img src="https://placehold.co/100x80" alt="공지 이미지"></div>');
+            if (!data.list || data.list.length === 0) {
+                const keyword = ($("#searchKeyword").val() || "").trim();
+                const emptyMsg = keyword
+                    ? '"' + keyword + '"에 대한 검색 결과가 없습니다.'
+                    : '아직 작성된 게시글이 없습니다.';
 
-          $(".notice_list").append(li);
-        }
-      } else {
-        $(".empty-msg").show();
-      }
+                const emptyHtml = ''
+                    + '<div class="empty-msg">'
+                    + '    <i class="fa fa-pencil-square-o"></i>'
+                    + '    <p>' + emptyMsg + '</p>'
+                    + '</div>';
+                $("#myStoryList").append(emptyHtml);
+                return;
+            }
+
+            for (let i = 0; i < data.list.length; i++) {
+                const obj = data.list[i];
+                const viewUrl = window.getStoryViewUrl(obj['MEMBER_ID'], obj['ID']);
+                const regDate = comm.date.getPastDate(obj['REG_DATE']);
+                const thumbImg = obj['THUMBNAIL_IMG_PATH'] ? obj['THUMBNAIL_IMG_PATH'] : defaultThumbImg;
+
+                let listHtml = '';
+                listHtml += '<li class="post-item">';
+                listHtml += '    <div class="content">';
+                listHtml += '        <a href="' + viewUrl + '">' + obj['TITLE'] + '</a>';
+                listHtml += '        <span>' + regDate + '</span>';
+                listHtml += '    </div>';
+                listHtml += '    <div class="thumb">';
+                listHtml += '        <img src="' + thumbImg
+                    + '" alt="썸네일" onerror="this.src=\'' + defaultThumbImg + '\'">';
+                listHtml += '    </div>';
+                listHtml += '</li>';
+
+                const $listObj = $(listHtml);
+                $listObj.data(obj);
+
+                comm.paging.renderList("#myStoryList", $listObj);
+            }
+        }, 1, 5, null, true);
+    };
+
+    const triggerStorySearch = function () {
+        initMyStory(myStoryMemberId, paramMemberCategoryId);
+    };
+
+    const moveEditPage = function (editPermId) {
+        $("#storyEditForm").remove();
+        $("body").append(comm.dom.appendForm("storyEditForm"));
+        const form = $("#storyEditForm");
+        $(form).attr("action", "/story/write");
+
+        comm.dom.appendInput(form, 'referrerPage', location.pathname + location.search);
+        comm.dom.appendInput(form, "editPermId", editPermId);
+        comm.dom.appendInput(form, "searchMemberCategoryId", paramMemberCategoryId);
+        comm.dom.appendInput(form, "searchCategoryId", paramCategoryId);
+
+        $(form).submit();
+    };
+
+    const initNotice = function (id) {
+        comm.request({
+            url: noticeListDataUrl,
+            method: "GET",
+            headers: {"Content-type": "application/x-www-form-urlencoded"}
+        }, function (data) {
+            if (data.code == '0000' && (data.list && data.list.length > 0)) {
+                $(".notice_list").empty();
+
+                const showCnt = Math.min(noticeShowCnt, data.list.length);
+                for (let i = 0; i < showCnt; i++) {
+                    const obj = data.list[i];
+                    const li = $('<li class="notice-item"></li>');
+
+                    li.append(
+                        '<div class="content"><a href="' + window.getNoticeViewUrl(obj.ID, id)
+                        + '">' + obj['TITLE'] + '</a><span>' + (obj['UPT_DATE'] || obj['REG_DATE'])
+                        + '</span></div>');
+
+                    $(".notice_list").append(li);
+                }
+            } else {
+                $(".notice .empty-msg").show();
+            }
+        });
+
+        $("#notice_more").on("click", function () {
+            location.href = noticeMoreUrl;
+        });
+    };
+
+    $(document).on("ready", function () {
+        initCategory(memberCategoryList);
+        initNotice(myStoryMemberId);
+        initMyStory(myStoryMemberId, paramMemberCategoryId);
+
+        $("#btnSearchStory").on("click", function () {
+            triggerStorySearch();
+        });
+
+        $("#searchKeyword").on("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                triggerStorySearch();
+            }
+        });
+
+        $(".new_mystory_mobile_menu_btn").click(function () {
+            $(".new_mystory_menu_box").toggleClass("on");
+        });
     });
-
-    $("#notice_more").on("click", function () {
-      location.href = noticeMoreUrl;
-    });
-  }
-
-  $(document).on("ready", function () {
-    // 회원 카테고리 세팅
-    initCategory(memberCategoryList);
-
-    // 공지사항 세팅
-    initNotice(myStoryMemberId);
-
-    // 나의 스토리 세팅
-    initMyStory(myStoryMemberId, paramMemberCategoryId);
-
-    $(".new_mystory_mobile_menu_btn").click(function () {
-      $(".new_mystory_menu_box").toggleClass("on");
-    });
-  })
 </script>
