@@ -20,6 +20,7 @@ public class MemberCategoryDto extends CommDto {
     private String          categoryImgPath;
     private String          showYn;
     private String          deleteYn;
+    private Integer         sort;
     private MultipartFile   categoryImgFile;
 
 }
