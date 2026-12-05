@@ -43,12 +43,12 @@ body {
 .profile h2 {
   margin-top: 15px;
   font-size: 20px;
-  cursor: pointer; /* 손가락 모양 커서 */
+  cursor: pointer;
 }
 
 .profile h2:hover {
-  text-decoration: underline; /* 마우스 올렸을 때 밑줄 (선택 사항) */
-  opacity: 0.8; /* 살짝 흐려지는 효과 (선택 사항) */
+  text-decoration: underline;
+  opacity: 0.8;
 }
 
 .category, .categories {
@@ -110,7 +110,7 @@ body {
 }
 
 .notice h3, .posts h3 {
-  margin-bottom: 15px;
+  margin: 0;
   font-size: 18px;
   border-left: 4px solid #286BB7;
   padding-left: 10px;
@@ -130,7 +130,7 @@ body {
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid #eee;
-  min-height: 80px; /* 썸네일 높이에 맞춰 최소 높이 설정 */
+  min-height: 80px;
 }
 
 .notice-item:last-child, .post-item:last-child {
@@ -182,9 +182,66 @@ body {
 
 .section-header {
   display: flex;
-  justify-content: space-between; /* 제목은 왼쪽, 더보기는 오른쪽 */
+  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 15px;
+}
+
+/* 게시글 검색 영역 */
+.post-search-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-box input[type="text"] {
+  width: 220px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: "Noto Sans KR", sans-serif;
+  color: #333;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-box input[type="text"]::placeholder {
+  color: #999;
+}
+
+.search-box input[type="text"]:focus {
+  outline: none;
+  border-color: #286BB7;
+  box-shadow: 0 0 0 2px rgba(40, 107, 183, 0.12);
+}
+
+.search-box button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #286BB7;
+  border-radius: 6px;
+  background: #286BB7;
+  color: #fff;
+  font-size: 13px;
+  font-family: "Noto Sans KR", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.search-box button:hover {
+  background: #1f5694;
+  border-color: #1f5694;
 }
 
 .more-btn {
@@ -192,11 +249,12 @@ body {
   font-size: 13px;
   color: #888;
   padding: 4px 8px;
+  white-space: nowrap;
   transition: color 0.2s;
 }
 
 .more-btn:hover {
-  color: #333; /* 마우스 올리면 진하게 */
+  color: #333;
   text-decoration: underline;
 }
 
@@ -232,8 +290,8 @@ body {
 /* PC/태블릿 및 모바일 카테고리 공통 활성화(on) 스타일 */
 .categories a.on,
 .categories-mobile a.on {
-  background: #286BB7 !important; /* 활성화 배경색 (원하시는 색상으로 변경 가능) */
-  color: #fff !important;         /* 활성화 텍스트 색상 */
+  background: #286BB7 !important;
+  color: #fff !important;
   font-weight: bold;
 }
 
@@ -259,6 +317,21 @@ body {
     font-size: 16px;
   }
 
+  .post-search-bar {
+    justify-content: stretch;
+    margin-bottom: 12px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .search-box input[type="text"] {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
   /* 모바일용 썸네일 크기 축소 */
   .notice-item .thumb,
   .post-item .thumb {
@@ -282,12 +355,12 @@ body {
 
   .categories-mobile ul {
     display: flex;
-    flex-wrap: wrap; /* ✅ 여러 줄로 줄바꿈 */
+    flex-wrap: wrap;
     gap: 10px;
     list-style: none;
     padding: 0;
     margin: 0;
-    justify-content: center; /* 중앙 정렬 (옵션) */
+    justify-content: center;
   }
 
   .categories-mobile li {
@@ -302,7 +375,7 @@ body {
     text-decoration: none;
     color: #286BB7;
     font-size: 14px;
-    white-space: nowrap; /* 단어는 줄바꿈 안되게 유지 */
+    white-space: nowrap;
   }
 
   .categories-mobile a:hover {
