@@ -66,41 +66,41 @@ public class CategoryServiceImpl implements CategoryService {
   public String insertOrUpdate(MemberCategoryParam memberCategoryParam) throws Exception {
     JSONObject insertIds = new JSONObject();
     JSONArray jsonArr = new JSONArray(memberCategoryParam.getParamJson());
-// 삭제될 카테고리 ID들을 담을 리스트 (String 배열 형태용)
+    // 삭제될 카테고리 ID들을 담을 리스트
     List<String> deletedIds = new ArrayList<>();
 
     for (int i = 0; i < jsonArr.length(); i++) {
       JSONObject obj = jsonArr.getJSONObject(i);
 
-      MemberCategoryParam InsertOrUpdateParam = new MemberCategoryParam();
-
-      InsertOrUpdateParam.setCategoryNm(obj.getString("CATEGORY_NM"));
-      InsertOrUpdateParam.setCategoryComents(obj.getString("CATEGORY_COMENTS"));
-      InsertOrUpdateParam.setShowYn(obj.getString("SHOW_YN"));
-      InsertOrUpdateParam.setDefalutCategId(String.valueOf(obj.getInt("DEFALUT_CATEG_ID")));
-      InsertOrUpdateParam.setRegId(memberCategoryParam.getRegId());
-      InsertOrUpdateParam.setUptId(memberCategoryParam.getUptId());
-      InsertOrUpdateParam.setLoginId(memberCategoryParam.getLoginId());
+      MemberCategoryParam itemParam = new MemberCategoryParam();
+      itemParam.setCategoryNm(obj.getString("CATEGORY_NM"));
+      itemParam.setCategoryComents(obj.optString("CATEGORY_COMENTS", ""));
+      itemParam.setShowYn(obj.getString("SHOW_YN"));
+      itemParam.setDefalutCategId(String.valueOf(obj.getInt("DEFALUT_CATEG_ID")));
+      itemParam.setSort(obj.has("SORT") && !obj.isNull("SORT") ? obj.getInt("SORT") : i);
+      itemParam.setRegId(memberCategoryParam.getRegId());
+      itemParam.setUptId(memberCategoryParam.getUptId());
+      itemParam.setLoginId(memberCategoryParam.getLoginId());
 
       if (obj.isNull("ID")) {
-        categoryMapper.insert(InsertOrUpdateParam);
-        insertIds.put(String.valueOf(obj.get("TAG_ID")), InsertOrUpdateParam.getId());
+        categoryMapper.insert(itemParam);
+        insertIds.put(String.valueOf(obj.get("TAG_ID")), itemParam.getId());
       } else {
         String currentId = String.valueOf(obj.getInt("ID"));
         String deleteYn = obj.getString("DELETE_YN");
 
-        InsertOrUpdateParam.setDeleteYn(deleteYn);
-        InsertOrUpdateParam.setId(currentId);
-        categoryMapper.update(InsertOrUpdateParam);
+        itemParam.setDeleteYn(deleteYn);
+        itemParam.setId(currentId);
+        categoryMapper.update(itemParam);
 
         // 삭제 상태('Y')인 경우 리스트에 ID 추가
         if ("Y".equals(deleteYn)) {
           deletedIds.add(currentId);
-        }else{
+        } else {
           StoryParam storyParam = new StoryParam();
           storyParam.setTargetMemberCategoryId(currentId);
-          storyParam.setCategoryId(InsertOrUpdateParam.getDefalutCategId());
-          storyParam.setUptId(InsertOrUpdateParam.getUptId());
+          storyParam.setCategoryId(itemParam.getDefalutCategId());
+          storyParam.setUptId(itemParam.getUptId());
           storyMapper.updateMemberCategory(storyParam);
         }
       }
