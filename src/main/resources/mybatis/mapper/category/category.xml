@@ -57,6 +57,7 @@
 		<if test="!(showYn==null or showYn=='')">
 			AND A.SHOW_YN = #{showYn}
 		</if>
+		ORDER BY A.SORT ASC, A.ID ASC
 	</select>
 
 
@@ -86,7 +87,7 @@
 	<insert id="insert" parameterType="MemberCategoryParam" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
 		/* category > insert */
 		INSERT INTO USER_DEFINE_CATEGORY(
-			 REG_ID
+			REG_ID
 			,REG_DATE
 			,UPT_ID
 			,UPT_DATE
@@ -96,9 +97,10 @@
 			,CATEGORY_COMENTS
 			,CATEGORY_IMG_PATH
 			,SHOW_YN
+			,SORT
 		)
 		VALUES (
-			 #{regId}
+			#{regId}
 			,NOW()
 			,#{uptId}
 			,NOW()
@@ -108,39 +110,44 @@
 			,#{categoryComents}
 			,#{categoryImgPath}
 			,#{showYn}
+			,COALESCE(#{sort}, 99)
 		)
 	</insert>
 
 	<update id="update" parameterType="MemberCategoryParam">
-			/* category > update */
-			UPDATE USER_DEFINE_CATEGORY SET
-			<if test="defalutCategId != null and defalutCategId != ''">
-				DEFALUT_CATEG_ID = #{defalutCategId} ,
-			</if>
+		/* category > update */
+		UPDATE USER_DEFINE_CATEGORY SET
+		<if test="defalutCategId != null and defalutCategId != ''">
+			DEFALUT_CATEG_ID = #{defalutCategId} ,
+		</if>
 
-			<if test="categoryNm != null and categoryNm != ''">
-				CATEGORY_NM = #{categoryNm} ,
-			</if>
+		<if test="categoryNm != null and categoryNm != ''">
+			CATEGORY_NM = #{categoryNm} ,
+		</if>
 
-			<if test="categoryComents != null and categoryComents != ''">
-				CATEGORY_COMENTS = #{categoryComents} ,
-			</if>
+		<if test="categoryComents != null and categoryComents != ''">
+			CATEGORY_COMENTS = #{categoryComents} ,
+		</if>
 
-			<if test="categoryImgPath != null and categoryImgPath != ''">
-				CATEGORY_IMG_PATH = #{categoryImgPath} ,
-			</if>
+		<if test="categoryImgPath != null and categoryImgPath != ''">
+			CATEGORY_IMG_PATH = #{categoryImgPath} ,
+		</if>
 
-			<if test="showYn != null and showYn != ''">
-				SHOW_YN = #{showYn} ,
-			</if>
+		<if test="showYn != null and showYn != ''">
+			SHOW_YN = #{showYn} ,
+		</if>
 
-			<if test="deleteYn != null and deleteYn != ''">
-				DELETE_YN = #{deleteYn} ,
-			</if>
+		<if test="sort != null">
+			SORT = #{sort} ,
+		</if>
 
-			UPT_ID 	= #{uptId} ,
-			UPT_DATE 	= NOW()
-			WHERE ID = #{id}
+		<if test="deleteYn != null and deleteYn != ''">
+			DELETE_YN = #{deleteYn} ,
+		</if>
+
+		UPT_ID 	= #{uptId} ,
+		UPT_DATE 	= NOW()
+		WHERE ID = #{id}
 	</update>
 
 </mapper>
