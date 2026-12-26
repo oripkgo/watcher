@@ -1,85 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
+
 <mapper namespace="com.watcher.business.management.mapper.ManagementMapper">
-	<select id="getStorySettingInfo" resultType="map" parameterType="managementParam">
-		SELECT
-			  MM.ID
-			, MM.REG_ID
-			, DATE_FORMAT(MM.REG_DATE,'%Y-%m-%d %H:%i') AS REG_DATE
-			, MM.UPT_ID
-			, DATE_FORMAT(MM.UPT_DATE,'%Y-%m-%d %H:%i') AS UPT_DATE
-			, MM.LOGIN_ID
-			, MM.COMMENT_PERM_STATUS
-			, MM.STORY_REG_PERM_STATUS
-			, MM.STORY_COMMENT_PUBLIC_STATUS
-			, MM.STORY_TITLE
-			, M.MEM_PROFILE_IMG
-		FROM MEMBER_MANAGEMENT MM
-		INNER JOIN MEMBER M ON M.LOGIN_ID = MM.LOGIN_ID
-		<where>
-			<if test="loginId != null and loginId != ''">
-				AND MM.LOGIN_ID = #{loginId}
-			</if>
-			<if test="id != null and id != ''">
-				AND EXISTS (SELECT LOGIN_ID FROM MEMBER WHERE ID= #{id} AND LOGIN_ID = MM.LOGIN_ID)
-			</if>
-			<if test="searchContentType != null and searchContentType != '' and searchContentType == 'STORY'">
-				AND MM.LOGIN_ID = (SELECT REG_ID FROM STORY WHERE ID = #{searchContentId})
-			</if>
-		</where>
-	</select>
 
-	<update id="updateStorySettingInfo" parameterType="managementParam">
-		UPDATE MEMBER_MANAGEMENT SET
-		<if test="storyCommentPublicStatus != null and storyCommentPublicStatus != ''">
-			STORY_COMMENT_PUBLIC_STATUS 	= #{storyCommentPublicStatus} ,
-		</if>
-		<if test="commentPermStatus != null and commentPermStatus != ''">
-			COMMENT_PERM_STATUS 	= #{commentPermStatus} ,
-		</if>
-		<if test="storyRegPermStatus != null and storyRegPermStatus != ''">
-			STORY_REG_PERM_STATUS 	= #{storyRegPermStatus} ,
-		</if>
-		UPT_ID 	= #{loginId} ,
-		UPT_DATE 	= NOW()
-		WHERE LOGIN_ID = #{loginId}
-	</update>
+    <update id="updateStoryTitle" parameterType="managementParam">
+        UPDATE MEMBER_MANAGEMENT
+        SET
+        STORY_TITLE = #{storyTitle}
+        , UPT_ID = #{uptId}
+        , UPT_DATE = NOW()
+        WHERE LOGIN_ID = #{loginId}
+    </update>
 
-	<insert id="insertManagement" parameterType="managementParam" useGeneratedKeys="true" keyColumn="loginId">
-		INSERT INTO MEMBER_MANAGEMENT(
-			LOGIN_ID
-			,REG_ID
-			,REG_DATE
-			,UPT_ID
-			,UPT_DATE
-			,COMMENT_PERM_STATUS
-			,STORY_REG_PERM_STATUS
-			,STORY_COMMENT_PUBLIC_STATUS
-			,STORY_TITLE
-		)
-		VALUES (
-			#{loginId}
-			,#{loginId}
-			,NOW()
-			,#{loginId}
-			,NOW()
-			,'01'
-			,'01'
-			,'01'
-			,#{storyTitle}
-		)
 
-		ON DUPLICATE KEY UPDATE
-		<if test="commentPermStatus != null and commentPermStatus != ''">
-			COMMENT_PERM_STATUS 		= #{commentPermStatus} ,
-			STORY_REG_PERM_STATUS 		= #{storyRegPermStatus} ,
-			STORY_COMMENT_PUBLIC_STATUS = #{storyCommentPublicStatus} ,
-			STORY_TITLE 				= #{storyTitle} ,
-		</if>
-		UPT_ID 	= #{loginId} ,
-		UPT_DATE 	= NOW()
-	</insert>
+    <select id="getStorySettingInfo" resultType="map" parameterType="managementParam">
+        SELECT
+        MM.ID
+        , MM.REG_ID
+        , DATE_FORMAT(MM.REG_DATE,'%Y-%m-%d %H:%i') AS REG_DATE
+        , MM.UPT_ID
+        , DATE_FORMAT(MM.UPT_DATE,'%Y-%m-%d %H:%i') AS UPT_DATE
+        , MM.LOGIN_ID
+        , MM.COMMENT_PERM_STATUS
+        , MM.STORY_REG_PERM_STATUS
+        , MM.STORY_COMMENT_PUBLIC_STATUS
+        , MM.STORY_TITLE
+        , M.MEM_PROFILE_IMG
+        FROM MEMBER_MANAGEMENT MM
+        INNER JOIN MEMBER M ON M.LOGIN_ID = MM.LOGIN_ID
+        <where>
+            <if test="loginId != null and loginId != ''">
+                AND MM.LOGIN_ID = #{loginId}
+            </if>
+            <if test="id != null and id != ''">
+                AND EXISTS (SELECT LOGIN_ID FROM MEMBER WHERE ID= #{id} AND LOGIN_ID = MM.LOGIN_ID)
+            </if>
+            <if test="searchContentType != null and searchContentType != '' and searchContentType == 'STORY'">
+                AND MM.LOGIN_ID = (SELECT REG_ID FROM STORY WHERE ID = #{searchContentId})
+            </if>
+        </where>
+    </select>
+
+    <update id="updateStorySettingInfo" parameterType="managementParam">
+        UPDATE MEMBER_MANAGEMENT SET
+        <if test="storyCommentPublicStatus != null and storyCommentPublicStatus != ''">
+            STORY_COMMENT_PUBLIC_STATUS = #{storyCommentPublicStatus} ,
+        </if>
+        <if test="commentPermStatus != null and commentPermStatus != ''">
+            COMMENT_PERM_STATUS = #{commentPermStatus} ,
+        </if>
+        <if test="storyRegPermStatus != null and storyRegPermStatus != ''">
+            STORY_REG_PERM_STATUS = #{storyRegPermStatus} ,
+        </if>
+        UPT_ID = #{loginId} ,
+        UPT_DATE = NOW()
+        WHERE LOGIN_ID = #{loginId}
+    </update>
+
+    <insert id="insertManagement" parameterType="managementParam" useGeneratedKeys="true" keyColumn="loginId">
+        INSERT INTO MEMBER_MANAGEMENT(
+        LOGIN_ID
+        ,REG_ID
+        ,REG_DATE
+        ,UPT_ID
+        ,UPT_DATE
+        ,COMMENT_PERM_STATUS
+        ,STORY_REG_PERM_STATUS
+        ,STORY_COMMENT_PUBLIC_STATUS
+        ,STORY_TITLE
+        )
+        VALUES (
+        #{loginId}
+        ,#{loginId}
+        ,NOW()
+        ,#{loginId}
+        ,NOW()
+        ,'01'
+        ,'01'
+        ,'01'
+        ,#{storyTitle}
+        )
+
+        ON DUPLICATE KEY UPDATE
+        <if test="commentPermStatus != null and commentPermStatus != ''">
+            COMMENT_PERM_STATUS = #{commentPermStatus} ,
+            STORY_REG_PERM_STATUS = #{storyRegPermStatus} ,
+            STORY_COMMENT_PUBLIC_STATUS = #{storyCommentPublicStatus} ,
+            STORY_TITLE = #{storyTitle} ,
+        </if>
+        UPT_ID = #{loginId} ,
+        UPT_DATE = NOW()
+    </insert>
 
 
 </mapper>
